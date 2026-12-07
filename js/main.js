@@ -147,7 +147,7 @@
   function renderIntro() {
     document.title = baseTitle;
     var section = el("section", { className: "screen", "aria-labelledby": "screen-heading" });
-    section.appendChild(el("h2", { id: "screen-heading", className: "screen-title", text: "How a claim is held" }));
+    section.appendChild(el("h2", { id: "screen-heading", className: "screen-title", text: "How you back up what you say" }));
     quiz.intro.forEach(function (paragraph) {
       section.appendChild(el("p", { className: "prose", text: paragraph }));
     });

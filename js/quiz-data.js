@@ -22,9 +22,9 @@
     kicker: "A compass for claims",
     lede: "How you justify what you say, and how you say it.",
     intro: [
-      "This is a short compass for a habit most of us leave unexamined: how we justify a claim, and how we put it into words.",
-      "Word Sorcery trusts elaborate language — distinctions, terms, and sentences built with care — to make a thought exact. Mysticism trusts a knowing that arrives before words and is never fully captured by them. Clarity trusts the smallest sentence that still says the thing, and wants to know what would count against it.",
-      "Eight questions. No grade. At the end, a point inside a triangle, and a short reading of where your answers sit."
+      "This short quiz looks at something most of us never stop to notice: how we back up what we believe, and how we put it into words.",
+      "Word Sorcery trusts careful, elaborate language — the right terms, and fine distinctions — to make a thought exact. Mysticism trusts a knowing that arrives before words, and is never fully captured by them. Clarity trusts the shortest sentence that still says the thing, and wants to know what would prove it wrong.",
+      "Eight questions. No grade. At the end, a point on a triangle, and a short reading of where you landed."
     ],
     poles: {
       word: { name: "Word Sorcery" },
@@ -33,169 +33,169 @@
     },
     questions: [
       {
-        text: "A thought you trust has arrived. What do you do before you offer it to anyone else?",
+        text: "You have an idea you want to tell a friend. What do you do first?",
         answers: [
           {
-            text: "I try to say it in one ordinary sentence, then I ask whether I still believe that sentence.",
+            text: "I say it in one plain sentence and check if I still believe it.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I look for language exact enough to keep its distinctions. A plainer telling would sand them off.",
+            text: "I search for the exact words so the fine points don't get lost.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I wait until the sense of it is steady. Speaking sooner would describe a room I have not yet entered.",
+            text: "I sit with it until it feels steady. Talking too soon would miss it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I write a plain sentence, keep one term that sentence still needs, and leave unsaid the part I have not earned.",
+            text: "I write a plain sentence, keep one careful word, and leave out what I'm unsure of.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "Someone asks you why you believe it.",
+        text: "A friend asks why you believe it.",
         answers: [
           {
-            text: "The belief came before my reasons. I can point toward it. I cannot start from an argument.",
+            text: "I knew it before I had reasons. I can point to it, not prove it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I give the observation, the definition, or the step that is actually holding the weight.",
+            text: "I point to the fact, definition, or step that actually supports it.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I give a reason, name the word I am using strictly, and admit what I know only by having stayed with it.",
+            text: "I give a reason, define a key word, and admit the part I only know firsthand.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I begin by taking a word apart. Most doubts are two meanings wearing one coat.",
+            text: "I start by unpacking a word. Confusion is often two meanings mixed together.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           }
         ]
       },
       {
-        text: "You come upon a passage you cannot paraphrase.",
+        text: "You're reading something you can't restate in your own words.",
         answers: [
           {
-            text: "If the terms are doing real work, the difficulty is a kind of care. I slow down and learn them.",
+            text: "I slow down and learn the terms. The hard wording may be doing real work.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I learn what its words mean, notice what they awaken, and still ask for a sentence I could say without them.",
+            text: "I learn the words, notice what they stir, and still try to say it simply.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "Until I can state the claim without its costume, I do not yet know what was claimed.",
+            text: "Until I can say it in plain English, I don't yet know what it claimed.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "If it produces a recognition I cannot translate, I am willing to trust the recognition.",
+            text: "If it clicked even though I can't explain it, I'm willing to trust that.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           }
         ]
       },
       {
-        text: "You have to introduce an idea that is easy to flatten.",
+        text: "You need to explain an idea that people often oversimplify.",
         answers: [
           {
-            text: "I define the term, say what it is like to notice the thing itself, and offer one sentence a listener could deny.",
+            text: "I define the word, say what noticing it is like, and offer a claim they could deny.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I would rather arrange for them to meet it. A definition hands over a picture of the meeting, which is a different object.",
+            text: "I'd rather help them experience it. A definition isn't the same as meeting it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I introduce its terms in order, each bounded before it is used, so what they inherit is a structure and not a slogan.",
+            text: "I introduce the terms carefully, one at a time, so the idea keeps its shape.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I say what it is, give one example, and name a nearby case where it does not apply.",
+            text: "I say what it is, give an example, and mention a case where it doesn't apply.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           }
         ]
       },
       {
-        text: "A word in the room has become impressive. People nod when it is said.",
+        text: "Everyone in the conversation keeps nodding at a big, impressive word.",
         answers: [
           {
-            text: "I set it aside and say the plain thing I think it was standing in for.",
+            text: "I set the word aside and say the plain thing I think they mean.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I let it stay large. Pinning it would lose the openness that makes it true.",
+            text: "I leave it open. Pinning it down would lose what's true about it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I keep it, and I give it a stricter sense. The glow often means a distinction is nearby.",
+            text: "I keep the word, but I define it more tightly. The shine often hides a real difference.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I ask what would change if it applied, what a shorter phrase would miss, and whether I can show either.",
+            text: "I ask what would change if it were true, and what a simpler phrase would miss.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "You find that you were wrong. What failed, chiefly?",
+        text: "You realize you were wrong. What usually went wrong?",
         answers: [
           {
-            text: "A coarse word covered two things, and I acted as if they were one.",
+            text: "I used one word for two different things and treated them as the same.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I asserted more than I could check, or more loosely than the evidence deserved.",
+            text: "I claimed more than I could back up, or more loosely than the facts allowed.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I cannot yet separate the overbuilt phrase, the unexamined sense, and the sentence that outran what I knew.",
+            text: "It could have been fuzzy wording, an unchecked hunch, or a claim that went too far.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I was talking from a distance. I had phrases where I needed contact with the thing.",
+            text: "I was talking from a distance. I had words, but I hadn't really sat with the thing.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           }
         ]
       },
       {
-        text: "A claim is spreading quickly, and it is being repeated with heat.",
+        text: "A strong claim is spreading fast online, and people are repeating it with heat.",
         answers: [
           {
-            text: "I listen for whether the speaker has met what they are naming, or has only heard it described.",
+            text: "I listen for whether they've actually lived this, or are only repeating it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I ask which vocabulary it depends on, and whether those words are still being used in one sense.",
+            text: "I check whether the key words are being used in one consistent sense.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I ask what, exactly, is being asserted, and what observation would count against it.",
+            text: "I ask what exactly they're claiming, and what would prove it wrong.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I want stable terms, real acquaintance, and a plain version that could be tested. I do not trade one of these away.",
+            text: "I want clear words, first-hand knowledge, and a plain claim I could test.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "Which of these, said in earnest, are you most willing to rely on?",
+        text: "Which of these, said honestly, would you trust the most?",
         answers: [
           {
-            text: "\u201CHere is the claim in one sentence, here is the distinction it depends on, and here is the part I know because I was there.\u201D",
+            text: "\u201CHere's the claim in one sentence, the key distinction, and the part I know firsthand.\u201D",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "\u201CThe temperature fell below forty degrees. That is why the second batch failed. The rest was illustration.\u201D",
+            text: "\u201CIt dropped below forty degrees. That's why the second batch failed. The rest was just color.\u201D",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "\u201CIf you have stood where I stood, you have it already. A sentence would only pretend to carry it.\u201D",
+            text: "\u201CIf you'd been there, you'd already get it. A sentence would only pretend to carry it.\u201D",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "\u201CSeparate inherence from attribution and the contradiction disappears. The work is drawing that distinction cleanly.\u201D",
+            text: "\u201COnce you split this word into two senses, the contradiction disappears. That's the real work.\u201D",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           }
         ]
@@ -204,31 +204,31 @@
     archetypes: {
       word: {
         title: "The Verbal Architect",
-        description: "You reach for elaborated language as a way of seeing. A distinction drawn cleanly, a term kept under discipline, a sentence that holds two ideas apart: this is how a claim becomes exact enough to trust. The gift is fineness. The risk is a scaffolding so complete that it stands in for the thing it was built to reach."
+        description: "You reach for careful language as a way of seeing. A clean distinction, a word used precisely, a sentence that keeps two ideas from blending: that's how a claim becomes exact enough to trust. The gift is fineness. The risk is building such an elaborate structure that it stands in for the thing it was meant to reach."
       },
       mysticism: {
         title: "The Direct Knower",
-        description: "You treat the decisive kind of knowing as something that arrives before argument, and is only partly sayable. Words can point, prepare, or betray; they do not replace having met the thing. The gift is contact. The risk is a silence where a claim can hide from the question of what it means."
+        description: "For you, the knowing that matters arrives before the argument, and words only partly capture it. Words can point or prepare, but they don't replace having actually met the thing. The gift is contact. The risk is a silence where a claim can hide from the question of what it really means."
       },
       clarity: {
         title: "The Plain Speaker",
-        description: "You want the smallest sentence that still says the thing, and you want to know what would count against it. Ornament and the ineffable both have to cash out before you will lean on them. The gift is a claim someone else can repeat, check, and if needed withdraw. The risk is shaving off a real subtlety until what remains is true and too thin."
+        description: "You want the shortest sentence that still says the thing, and you want to know what would prove it wrong. Fancy wording and hard-to-explain insights both have to cash out before you'll rely on them. The gift is a claim someone else can repeat, check, and take back if needed. The risk is shaving off a real subtlety until what's left is true, but too thin."
       },
       "word+mysticism": {
         title: "The Oracular Stylist",
-        description: "For you, more careful and even stranger language can come closer to what refuses to be plain. You trust the passage that cannot be summarized, especially when its terms have been built with attention. The gift is a voice that can approach the unsayable. The risk is splendour that treats a question as a failure to listen."
+        description: "For you, careful and even unusual language can get closer to what won't sit still in plain words. You trust writing that can't be summarized, especially when its words were chosen with care. The gift is a voice that can approach what is hard to say. The risk is sounding so rich that a fair question looks like a failure to listen."
       },
       "word+clarity": {
         title: "The Exacting Stylist",
-        description: "You believe precision is both a logical and a literary duty. You will keep a difficult term when it makes a claim sharper, and you still expect that claim to survive in ordinary words. The gift is elegance that can be checked. The risk is defining, past the point of need, what a single example would have settled."
+        description: "You treat precision as both a thinking habit and a writing habit. You'll keep a difficult word when it makes a claim sharper, and you still expect that claim to hold up in everyday language. The gift is elegance that can be checked. The risk is defining something to death when one example would have settled it."
       },
       "mysticism+clarity": {
         title: "The Lucid Witness",
-        description: "You trust what is known by acquaintance, and you still try to leave a sentence a stranger could use. Seeing comes first. Saying is the courtesy you pay it, and the test. The gift is experience that has agreed to be spoken plainly. The risk is a clean sentence leaning on a vision you have not shown anyone how to share."
+        description: "You trust what you know from direct experience, and you still try to leave a sentence a stranger could use. Seeing comes first. Saying it plainly is both a courtesy and a test. The gift is experience that has agreed to be spoken simply. The risk is a clean sentence leaning on a feeling you haven't shown anyone how to share."
       },
       center: {
         title: "The Interpreter",
-        description: "You do not marry one way of holding a claim. You will build a term when two things are being confused, honor a knowing that is not yet in words, and still ask for a sentence that says what is actually being asserted. The gift is range. The risk is standing so evenly among the three that you hesitate to stake a claim of your own."
+        description: "You don't marry one way of holding a claim. You'll invent a careful term when two things are being mixed up, honor a knowing that isn't in words yet, and still ask for a sentence that says what's actually being claimed. The gift is range. The risk is standing so evenly among the three that you hesitate to make a claim of your own."
       }
     }
   };
