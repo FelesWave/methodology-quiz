@@ -220,16 +220,58 @@
       value: shareUrl(),
       "aria-label": "Link to this result"
     });
-    section.appendChild(el("div", { className: "actions" }, [
+    var Card = globalThis.QuizResultCard;
+    var actions = [
       el("button", {
         type: "button",
         className: "btn",
         onClick: function () { share(status, linkField); },
         text: "Share result"
       }),
-      el("button", { type: "button", className: "btn btn-ghost", onClick: retake, text: "Retake" })
-    ]));
+      el("button", {
+        type: "button",
+        className: "btn btn-ghost",
+        onClick: function () {
+          if (!Card) return;
+          Card.save(result, archetype, status);
+        },
+        text: "Save image"
+      })
+    ];
+    if (Card && Card.canCopyImage()) {
+      actions.push(el("button", {
+        type: "button",
+        className: "btn btn-ghost",
+        onClick: function () { Card.copy(result, archetype, status); },
+        text: "Copy image"
+      }));
+    }
+    var shareImageOk = false;
+    if (Card && navigator.share && navigator.canShare && typeof File !== "undefined") {
+      try {
+        var probe = new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" });
+        shareImageOk = navigator.canShare({ files: [probe] });
+      } catch (error) {
+        shareImageOk = false;
+      }
+    }
+    if (shareImageOk) {
+      actions.push(el("button", {
+        type: "button",
+        className: "btn btn-ghost",
+        onClick: function () { Card.shareImage(result, archetype, status); },
+        text: "Share image"
+      }));
+    }
+    actions.push(el("button", { type: "button", className: "btn btn-ghost", onClick: retake, text: "Retake" }));
+    section.appendChild(el("div", { className: "actions" }, actions));
     section.appendChild(status);
+    if (!Card || !Card.canCopyImage()) {
+      section.appendChild(el("p", {
+        className: "copy-note",
+        text: "Copying images is not supported in this browser. You can save the image instead."
+      }));
+    }
     section.appendChild(linkField);
     section.appendChild(el("p", {
       className: "fine-print",
@@ -393,6 +435,23 @@
     var points = vertices.map(function (vertex) {
       return vertex.x + "," + vertex.y;
     }).join(" ");
+    var palette = (globalThis.QuizPlot && QuizPlot.colors) ? QuizPlot.colors() : null;
+    if (palette && globalThis.QuizPlot.raster) {
+      var fill = QuizPlot.raster(Score, palette, box[2] * 2, box[3] * 2);
+      var href = fill.toDataURL("image/png");
+      var image = svgEl("image", {
+        href: href,
+        x: String(box[0]),
+        y: String(box[1]),
+        width: String(box[2]),
+        height: String(box[3]),
+        preserveAspectRatio: "none",
+        class: "plot-mesh",
+        "aria-hidden": "true"
+      });
+      image.setAttributeNS("http://www.w3.org/1999/xlink", "href", href);
+      svg.appendChild(image);
+    }
     svg.appendChild(svgEl("polygon", {
       points: points,
       class: "plot-face"
@@ -419,12 +478,18 @@
         x: label.x,
         y: label.y,
         "text-anchor": label.anchor,
-        class: "plot-label"
+        class: "plot-label plot-label-" + label.pole
       });
       text.textContent = names[label.pole];
       svg.appendChild(text);
     });
 
+    svg.appendChild(svgEl("circle", {
+      cx: point.x,
+      cy: point.y,
+      r: 13,
+      class: "plot-halo"
+    }));
     var dot = svgEl("circle", {
       id: "result-dot",
       cx: point.x,
@@ -437,6 +502,18 @@
     svg.appendChild(dot);
     return svg;
   }
+
+
+  document.addEventListener("themechange", function () {
+    if (state.screen !== "result") return;
+    var existing = app.querySelector(".plot");
+    if (!existing) return;
+    try {
+      var result = Score.scoreAnswers(quiz.questions, state.answers);
+      var next = renderPlot(result);
+      existing.parentNode.replaceChild(next, existing);
+    } catch (error) {}
+  });
 
   window.addEventListener("hashchange", function () {
     var hashResult = /^#r=/.test(location.hash);

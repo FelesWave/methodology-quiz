@@ -3,6 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var KEY = "methodology-quiz-theme";
+      var pref = "system";
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved === "light" || saved === "dark" || saved === "system") pref = saved;
+      } catch (error) {}
+      var dark = pref === "dark" || (pref !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var theme = dark ? "dark" : "light";
+      var html = document.documentElement;
+      html.setAttribute("data-theme", theme);
+      html.setAttribute("data-theme-pref", pref);
+      html.style.colorScheme = theme;
+    })();
+  </script>
   <title>Word Sorcery · Mysticism · Clarity</title>
   <meta name="description" content="A short philosophical compass. Eight questions place you between Word Sorcery, Mysticism, and Clarity — how you justify a claim, and how you say it.">
   <link rel="canonical" href="https://feleswave.github.io/methodology-quiz/">
@@ -35,6 +51,11 @@
         <circle cx="16" cy="19.83" r="1.7" fill="currentColor"></circle>
       </svg>
       <p class="kicker">A short quiz</p>
+      <div class="theme-switch" role="radiogroup" aria-label="Color theme">
+        <button type="button" role="radio" aria-checked="false" data-theme-pref="light">Light</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-pref="dark">Dark</button>
+        <button type="button" role="radio" aria-checked="false" data-theme-pref="system">System</button>
+      </div>
     </div>
     <h1>Word Sorcery&nbsp;·<wbr> Mysticism&nbsp;·<wbr> Clarity</h1>
     <p class="lede">How you back up what you believe, and how you say it.</p>
@@ -48,6 +69,9 @@
   </footer>
   <script src="js/quiz-data.js"></script>
   <script src="js/score.js"></script>
+  <script src="js/plot.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/result-card.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
