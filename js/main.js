@@ -147,7 +147,7 @@
   function renderIntro() {
     document.title = baseTitle;
     var section = el("section", { className: "screen", "aria-labelledby": "screen-heading" });
-    section.appendChild(el("h2", { id: "screen-heading", className: "screen-title", text: "How you back up what you say" }));
+    section.appendChild(el("h2", { id: "screen-heading", className: "screen-title", text: "How you back up what you believe" }));
     quiz.intro.forEach(function (paragraph) {
       section.appendChild(el("p", { className: "prose", text: paragraph }));
     });
@@ -200,12 +200,12 @@
   function renderResult() {
     var result = Score.scoreAnswers(quiz.questions, state.answers);
     var archetype = quiz.archetypes[result.archetypeId] || {
-      title: "An unsettled reading",
-      description: "These answers do not match a prepared reading."
+      title: "An unclear result",
+      description: "These answers do not match a prepared result."
     };
     document.title = archetype.title + " · " + baseTitle;
     var section = el("section", { className: "screen", "aria-labelledby": "screen-heading" });
-    section.appendChild(el("p", { className: "result-kicker", text: "Your reading" }));
+    section.appendChild(el("p", { className: "result-kicker", text: "Your result" }));
     section.appendChild(el("h2", { id: "screen-heading", className: "archetype", "data-archetype": result.archetypeId, text: archetype.title }));
     section.appendChild(el("p", { className: "prose", text: archetype.description }));
     section.appendChild(renderPlot(result));
@@ -233,7 +233,7 @@
     section.appendChild(linkField);
     section.appendChild(el("p", {
       className: "fine-print",
-      text: "A shared link restores this reading. It records only which answers were chosen."
+      text: "A shared link opens this same result. It only stores which answers you picked."
     }));
     app.appendChild(section);
   }
@@ -244,11 +244,11 @@
 
   function shareSummary(result) {
     var archetype = quiz.archetypes[result.archetypeId];
-    var title = archetype ? archetype.title : "A reading";
+    var title = archetype ? archetype.title : "A result";
     var parts = Score.POLES.map(function (pole) {
       return quiz.poles[pole].name + " " + result.percents[pole] + "%";
     });
-    return title + " — " + parts.join(", ") + ".";
+    return title + ": " + parts.join(", ") + ".";
   }
 
   function fallbackCopy(url) {
@@ -304,12 +304,12 @@
           status.textContent = "Link copied.";
         }).catch(function () {
           if (fallbackCopy(url)) status.textContent = "Link copied.";
-          else showLink("Copy this link to share your reading.");
+          else showLink("Copy this link to share your result.");
         });
         return;
       }
       if (fallbackCopy(url)) status.textContent = "Link copied.";
-      else showLink("Copy this link to share your reading.");
+      else showLink("Copy this link to share your result.");
     }
 
     if (navigator.share) {

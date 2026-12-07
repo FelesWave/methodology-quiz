@@ -19,12 +19,12 @@
 (function (root) {
   var data = {
     title: "Word Sorcery · Mysticism · Clarity",
-    kicker: "A compass for claims",
-    lede: "How you justify what you say, and how you say it.",
+    kicker: "A short quiz",
+    lede: "How you back up what you believe, and how you say it.",
     intro: [
-      "This short quiz looks at something most of us never stop to notice: how we back up what we believe, and how we put it into words.",
-      "Word Sorcery trusts careful, elaborate language — the right terms, and fine distinctions — to make a thought exact. Mysticism trusts a knowing that arrives before words, and is never fully captured by them. Clarity trusts the shortest sentence that still says the thing, and wants to know what would prove it wrong.",
-      "Eight questions. No grade. At the end, a point on a triangle, and a short reading of where you landed."
+      "This short quiz is about how you back up what you believe, and how you put it into words.",
+      "Word Sorcery means you trust precise, careful language to make an idea exact. Mysticism means you trust a gut feeling or direct experience, even when words can't fully explain it. Clarity means you trust the simplest sentence that still tells the truth, and you want to know what would prove it wrong.",
+      "Eight questions. There is no grade. At the end you will see a point on a triangle and a short result."
     ],
     poles: {
       word: { name: "Word Sorcery" },
@@ -33,169 +33,169 @@
     },
     questions: [
       {
-        text: "You have an idea you want to tell a friend. What do you do first?",
+        text: "You want to explain a new idea to a friend.",
         answers: [
           {
-            text: "I say it in one plain sentence and check if I still believe it.",
+            text: "I say it in one simple sentence.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I search for the exact words so the fine points don't get lost.",
+            text: "I define the key words carefully first.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I sit with it until it feels steady. Talking too soon would miss it.",
+            text: "I trust my gut feeling even if I can't explain why.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I write a plain sentence, keep one careful word, and leave out what I'm unsure of.",
+            text: "I wait until I can say it clearly and precisely.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "A friend asks why you believe it.",
+        text: "A friend asks why you believe something.",
         answers: [
           {
-            text: "I knew it before I had reasons. I can point to it, not prove it.",
+            text: "I just know it, even if I can't explain why.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I point to the fact, definition, or step that actually supports it.",
+            text: "I point to the evidence that supports it.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I give a reason, define a key word, and admit the part I only know firsthand.",
+            text: "I explain my reasons and also what I know from experience.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I start by unpacking a word. Confusion is often two meanings mixed together.",
+            text: "I start by defining the words I'm using.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           }
         ]
       },
       {
-        text: "You're reading something you can't restate in your own words.",
+        text: "You're reading something you can't say in your own words.",
         answers: [
           {
-            text: "I slow down and learn the terms. The hard wording may be doing real work.",
+            text: "I take time to learn the exact terms being used.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I learn the words, notice what they stir, and still try to say it simply.",
+            text: "I learn the terms, then try to say the idea simply.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "Until I can say it in plain English, I don't yet know what it claimed.",
+            text: "I only understand it once I can say it simply.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "If it clicked even though I can't explain it, I'm willing to trust that.",
+            text: "I can understand it without being able to explain it.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           }
         ]
       },
       {
-        text: "You need to explain an idea that people often oversimplify.",
+        text: "You have to explain a tricky idea to someone.",
         answers: [
           {
-            text: "I define the word, say what noticing it is like, and offer a claim they could deny.",
+            text: "I give a clear explanation that still uses careful wording.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I'd rather help them experience it. A definition isn't the same as meeting it.",
+            text: "Some things you understand by experiencing them, not by explaining them.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I introduce the terms carefully, one at a time, so the idea keeps its shape.",
+            text: "I define each key word carefully before I use it.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I say what it is, give an example, and mention a case where it doesn't apply.",
+            text: "I say what it is and give a simple example.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           }
         ]
       },
       {
-        text: "Everyone in the conversation keeps nodding at a big, impressive word.",
+        text: "Someone uses a fancy word, and everyone nods along.",
         answers: [
           {
-            text: "I set the word aside and say the plain thing I think they mean.",
+            text: "I say the same thing in simple words instead.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I leave it open. Pinning it down would lose what's true about it.",
+            text: "I don't define it. Some meanings are hard to put into words.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I keep the word, but I define it more tightly. The shine often hides a real difference.",
+            text: "I keep the word, and I define it carefully.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I ask what would change if it were true, and what a simpler phrase would miss.",
+            text: "I check what the word means, and I look for simpler wording.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "You realize you were wrong. What usually went wrong?",
+        text: "When you find out you were wrong, what usually caused it?",
         answers: [
           {
-            text: "I used one word for two different things and treated them as the same.",
+            text: "I used the same word for two different things.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I claimed more than I could back up, or more loosely than the facts allowed.",
+            text: "I said more than the facts could support.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "It could have been fuzzy wording, an unchecked hunch, or a claim that went too far.",
+            text: "I wasn't careful enough about what I said and what I knew.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "I was talking from a distance. I had words, but I hadn't really sat with the thing.",
+            text: "I talked about it without really understanding it myself.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           }
         ]
       },
       {
-        text: "A strong claim is spreading fast online, and people are repeating it with heat.",
+        text: "You see a bold claim spreading quickly online.",
         answers: [
           {
-            text: "I listen for whether they've actually lived this, or are only repeating it.",
+            text: "I want to know if they experienced it themselves.",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "I check whether the key words are being used in one consistent sense.",
+            text: "I check whether the key words all mean the same thing.",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           },
           {
-            text: "I ask what exactly they're claiming, and what would prove it wrong.",
+            text: "I ask what they actually mean and how to test it.",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "I want clear words, first-hand knowledge, and a plain claim I could test.",
+            text: "I want a clear, testable claim from someone who really knows.",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           }
         ]
       },
       {
-        text: "Which of these, said honestly, would you trust the most?",
+        text: "Which of these statements would you trust the most?",
         answers: [
           {
-            text: "\u201CHere's the claim in one sentence, the key distinction, and the part I know firsthand.\u201D",
+            text: "\u201CI can say this clearly and precisely, from my own experience.\u201D",
             weights: { word: 1, mysticism: 1, clarity: 1 }
           },
           {
-            text: "\u201CIt dropped below forty degrees. That's why the second batch failed. The rest was just color.\u201D",
+            text: "\u201CIt dropped below forty degrees. That's why the second batch failed.\u201D",
             weights: { word: 0, mysticism: 0, clarity: 3 }
           },
           {
-            text: "\u201CIf you'd been there, you'd already get it. A sentence would only pretend to carry it.\u201D",
+            text: "\u201CYou would understand this by being there, not from an explanation.\u201D",
             weights: { word: 0, mysticism: 3, clarity: 0 }
           },
           {
-            text: "\u201COnce you split this word into two senses, the contradiction disappears. That's the real work.\u201D",
+            text: "\u201COnce you define the key words carefully, the conflict goes away.\u201D",
             weights: { word: 3, mysticism: 0, clarity: 0 }
           }
         ]
@@ -204,31 +204,31 @@
     archetypes: {
       word: {
         title: "The Verbal Architect",
-        description: "You reach for careful language as a way of seeing. A clean distinction, a word used precisely, a sentence that keeps two ideas from blending: that's how a claim becomes exact enough to trust. The gift is fineness. The risk is building such an elaborate structure that it stands in for the thing it was meant to reach."
+        description: "You trust careful, precise language to make an idea exact. You define key words and keep different ideas from getting mixed up. That is how you make a claim you can trust. Your strength is precision. The risk is spending so much time on wording that you lose track of the actual idea."
       },
       mysticism: {
         title: "The Direct Knower",
-        description: "For you, the knowing that matters arrives before the argument, and words only partly capture it. Words can point or prepare, but they don't replace having actually met the thing. The gift is contact. The risk is a silence where a claim can hide from the question of what it really means."
+        description: "You trust what you know from experience or gut feeling, even before you have an argument for it. Words can help, but they can't replace experiencing something yourself. Your strength is trusting direct experience. The risk is that you may believe something you cannot explain or check."
       },
       clarity: {
         title: "The Plain Speaker",
-        description: "You want the shortest sentence that still says the thing, and you want to know what would prove it wrong. Fancy wording and hard-to-explain insights both have to cash out before you'll rely on them. The gift is a claim someone else can repeat, check, and take back if needed. The risk is shaving off a real subtlety until what's left is true, but too thin."
+        description: "You want the simplest sentence that still tells the truth. You also want to know what would prove it wrong. You won't rely on fancy wording or unexplained feelings until they can be said clearly. Your strength is a claim other people can repeat, check, and take back if needed. The risk is leaving out an important detail just to keep things simple."
       },
       "word+mysticism": {
         title: "The Oracular Stylist",
-        description: "For you, careful and even unusual language can get closer to what won't sit still in plain words. You trust writing that can't be summarized, especially when its words were chosen with care. The gift is a voice that can approach what is hard to say. The risk is sounding so rich that a fair question looks like a failure to listen."
+        description: "You think careful, even unusual wording can express ideas that are hard to say simply. You trust writing that is hard to summarize, especially when the words were chosen carefully. Your strength is finding words for things that are hard to explain. The risk is using language that is so unusual that people can't question it clearly."
       },
       "word+clarity": {
         title: "The Exacting Stylist",
-        description: "You treat precision as both a thinking habit and a writing habit. You'll keep a difficult word when it makes a claim sharper, and you still expect that claim to hold up in everyday language. The gift is elegance that can be checked. The risk is defining something to death when one example would have settled it."
+        description: "You care about being precise when you think and when you write. You will keep a difficult word if it makes a claim more exact. You still expect that claim to make sense in everyday language. Your strength is careful wording that other people can still check. The risk is over-defining something when one clear example would have been enough."
       },
       "mysticism+clarity": {
         title: "The Lucid Witness",
-        description: "You trust what you know from direct experience, and you still try to leave a sentence a stranger could use. Seeing comes first. Saying it plainly is both a courtesy and a test. The gift is experience that has agreed to be spoken simply. The risk is a clean sentence leaning on a feeling you haven't shown anyone how to share."
+        description: "You trust what you know from direct experience, and you still try to say it in a sentence a stranger could use. Experience comes first. Saying it plainly is how you check it and how you share it. Your strength is putting real experience into simple words. The risk is a simple sentence that depends on a feeling other people can't check."
       },
       center: {
         title: "The Interpreter",
-        description: "You don't marry one way of holding a claim. You'll invent a careful term when two things are being mixed up, honor a knowing that isn't in words yet, and still ask for a sentence that says what's actually being claimed. The gift is range. The risk is standing so evenly among the three that you hesitate to make a claim of your own."
+        description: "You don't stick to only one way of supporting a claim. Sometimes you define words carefully. Sometimes you trust experience or a gut feeling. You still want a simple sentence that says what you actually mean. Your strength is being able to use all three approaches. The risk is balancing them so evenly that you never take a clear position."
       }
     }
   };
