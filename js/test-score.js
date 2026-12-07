@@ -27,7 +27,28 @@ function dist(a, b) {
 }
 
 var questions = quiz.questions;
-assert(questions.length === 8, "quiz has 8 questions");
+assert(questions.length === 24, "quiz bank has 24 questions, got " + questions.length);
+assert(quiz.lengths && quiz.lengths.length === 3, "three lengths are defined");
+assert(quiz.lengths[0].id === "s" && quiz.lengths[0].count === 8, "short is 8");
+assert(quiz.lengths[1].id === "m" && quiz.lengths[1].count === 16, "standard is 16");
+assert(quiz.lengths[2].id === "l" && quiz.lengths[2].count === 24, "long is 24");
+assert(score.questionsForLength(quiz, "s").length === 8, "short slice is 8");
+assert(score.questionsForLength(quiz, "m").length === 16, "standard slice is 16");
+assert(score.questionsForLength(quiz, "l").length === 24, "long slice is 24");
+
+var originalOpeners = [
+  "You want to explain a new idea to a friend.",
+  "A friend asks why you believe something.",
+  "You're reading something you can't say in your own words.",
+  "You have to explain a tricky idea to someone.",
+  "Someone uses a fancy word, and everyone nods along.",
+  "When you find out you were wrong, what usually caused it?",
+  "You see a bold claim spreading quickly online.",
+  "Which of these statements would you trust the most?"
+];
+originalOpeners.forEach(function (text, index) {
+  assert(questions[index].text === text, "original question " + (index + 1) + " is unchanged");
+});
 
 questions.forEach(function (question, index) {
   assert(question.text && question.answers.length >= 3, "question " + (index + 1) + " has text and answers");
@@ -39,6 +60,10 @@ questions.forEach(function (question, index) {
     var sum = answer.weights.word + answer.weights.mysticism + answer.weights.clarity;
     assert(sum > 0, "q" + (index + 1) + " a" + answerIndex + " is not weightless");
   });
+  assert(score.pureIndex(question, "word") >= 0, "q" + (index + 1) + " has pure word");
+  assert(score.pureIndex(question, "mysticism") >= 0, "q" + (index + 1) + " has pure mysticism");
+  assert(score.pureIndex(question, "clarity") >= 0, "q" + (index + 1) + " has pure clarity");
+  assert(score.balancedIndex(question) >= 0, "q" + (index + 1) + " has a balanced answer");
 });
 
 ["word", "mysticism", "clarity"].forEach(function (pole) {
@@ -108,6 +133,25 @@ assert(score.classify({ word: 0.7, mysticism: 0.2, clarity: 0.1 }) === "word", "
 assert(score.classify({ word: 0.34, mysticism: 0.33, clarity: 0.33 }) === "center", "near center");
 assert(score.classify({ word: 1 / 3, mysticism: 1 / 3, clarity: 1 / 3 }) === "center", "exact center");
 
+
+["s", "m", "l"].forEach(function (lengthId) {
+  var set = score.questionsForLength(quiz, lengthId);
+  ["word", "mysticism", "clarity"].forEach(function (pole) {
+    var indices = score.selectionForPole(set, pole);
+    var result = score.scoreAnswers(set, indices);
+    near(result.bary[pole], 1, 1e-12, lengthId + " " + pole + " barycentric share");
+    assert(result.archetypeId === pole, lengthId + " " + pole + " archetype, got " + result.archetypeId);
+    var encoded = score.encodeHash(indices, lengthId);
+    var decoded = score.decodeLocation(encoded, "", quiz);
+    assert(decoded && decoded.lengthId === lengthId, lengthId + " " + pole + " prefix decoded");
+    assert(decoded.indices.join(",") === indices.join(","), lengthId + " " + pole + " round-trip");
+  });
+  var balancedSet = score.scoreAnswers(set, score.selectionBalanced(set));
+  assert(balancedSet.archetypeId === "center", lengthId + " balanced is center, got " + balancedSet.archetypeId);
+  near(dist(balancedSet.point, center), 0, 1e-6, lengthId + " balanced point is the centroid");
+});
+
+
 var synthetic = score.scoreWeights([
   { word: 2, mysticism: 1, clarity: 0 },
   { word: 0, mysticism: 0, clarity: 0 }
@@ -117,11 +161,36 @@ near(synthetic.bary.mysticism, 1 / 3, 1e-12, "synthetic mysticism");
 near(synthetic.point.y, (2 / 3) * score.GEOMETRY.word.y + (1 / 3) * score.GEOMETRY.mysticism.y, 1e-6, "edge point y");
 
 assert(score.decodeAnswers("0,1,2", questions) === null, "short code rejected");
-assert(score.decodeAnswers("9,0,0,0,0,0,0,0", questions) === null, "missing answer rejected");
-assert(score.decodeAnswers("a,0,0,0,0,0,0,0", questions) === null, "letter rejected");
-assert(score.decodeLocation("#r=nope", "", questions) === null, "bad hash rejected");
-assert(score.decodeLocation("", "?r=0,0,0,0,0,0,0,0", questions).length === 8, "query string accepted");
-assert(score.decodeLocation("#r=1,1,1,1,1,1,1,1", "?r=0,0,0,0,0,0,0,0", questions).join(",") === "1,1,1,1,1,1,1,1", "hash wins over query");
+assert(score.decodeAnswers("9,0,0,0,0,0,0,0", score.questionsForLength(quiz, "s")) === null, "missing answer rejected");
+assert(score.decodeAnswers("a,0,0,0,0,0,0,0", score.questionsForLength(quiz, "s")) === null, "letter rejected");
+assert(score.decodeLocation("#r=nope", "", quiz) === null, "bad hash rejected");
+
+var legacy = score.decodeLocation("#r=0,1,2,3,0,1,2,3", "", quiz);
+assert(legacy && legacy.lengthId === "s", "legacy 8-answer hash is short");
+assert(legacy.indices.join(",") === "0,1,2,3,0,1,2,3", "legacy indexes are preserved");
+var prefixedShort = score.decodeLocation("#r=s.0,1,2,3,0,1,2,3", "", quiz);
+assert(prefixedShort && prefixedShort.lengthId === "s" && prefixedShort.indices.join(",") === legacy.indices.join(","), "s. prefix matches legacy");
+var legacyResult = score.scoreAnswers(score.questionsForLength(quiz, "s"), legacy.indices);
+var prefixedResult = score.scoreAnswers(score.questionsForLength(quiz, "s"), prefixedShort.indices);
+assert(legacyResult.archetypeId === prefixedResult.archetypeId, "legacy and s. prefix score the same archetype");
+score.POLES.forEach(function (pole) {
+  near(legacyResult.bary[pole], prefixedResult.bary[pole], 1e-12, "legacy and s. prefix share " + pole);
+});
+
+var standardCode = "m." + Array(16).fill(0).join(",");
+var standard = score.decodeLocation("#r=" + standardCode, "", quiz);
+assert(standard && standard.lengthId === "m" && standard.indices.length === 16, "standard prefix decodes 16 answers");
+var longCode = "l." + Array(24).fill(1).join(",");
+var longResult = score.decodeLocation("#r=" + longCode, "", quiz);
+assert(longResult && longResult.lengthId === "l" && longResult.indices.length === 24, "long prefix decodes 24 answers");
+assert(score.decodeLocation("#r=m.0,0,0,0,0,0,0,0", "", quiz) === null, "standard prefix with 8 answers rejected");
+assert(score.decodeLocation("#r=l.0,0,0,0,0,0,0,0", "", quiz) === null, "long prefix with 8 answers rejected");
+assert(score.decodeLocation("#r=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0", "", quiz) === null, "unprefixed 16-answer link rejected");
+assert(score.decodeLocation("#r=x.0,0,0,0,0,0,0,0", "", quiz) === null, "unknown prefix rejected");
+assert(score.decodeLocation("", "?r=0,0,0,0,0,0,0,0", quiz).indices.length === 8, "query string accepted as short");
+assert(score.decodeLocation("", "?r=0,0,0,0,0,0,0,0", quiz).lengthId === "s", "query string is short");
+assert(score.decodeLocation("#r=1,1,1,1,1,1,1,1", "?r=0,0,0,0,0,0,0,0", quiz).indices.join(",") === "1,1,1,1,1,1,1,1", "hash wins over query");
+assert(score.decodeLocation("#r=s.1,1,1,1,1,1,1,1", "?r=0,0,0,0,0,0,0,0", quiz).lengthId === "s", "prefixed hash wins over query");
 
 var root = path.join(__dirname, "..");
 var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -145,7 +214,7 @@ var css = fs.readFileSync(path.join(root, "css", "styles.css"), "utf8");
   'property="og:site_name"',
   'name="twitter:card"',
   "summary_large_image",
-  "https://example.com/",
+  "https://feleswave.github.io/methodology-quiz/",
   "assets/og-image.png",
   "Georgia"
 ].forEach(function (needle) {

@@ -6,21 +6,28 @@
   var historyOk = true;
   var state = blankState("intro");
 
-  function blankAnswers() {
-    return quiz.questions.map(function () {
+  function currentQuestions() {
+    return Score.questionsForLength(quiz, state.lengthId) || quiz.questions.slice(0, 8);
+  }
+
+  function blankAnswers(lengthId) {
+    var questions = Score.questionsForLength(quiz, lengthId) || quiz.questions.slice(0, 8);
+    return questions.map(function () {
       return null;
     });
   }
 
-  function blankState(screen) {
-    return { screen: screen, index: 0, answers: blankAnswers() };
+  function blankState(screen, lengthId) {
+    var id = lengthId || "m";
+    return { screen: screen, index: 0, answers: blankAnswers(id), lengthId: id };
   }
 
   function snapshot() {
     return {
       screen: state.screen,
       index: state.index,
-      answers: state.answers.slice()
+      answers: state.answers.slice(),
+      lengthId: state.lengthId
     };
   }
 
@@ -33,7 +40,7 @@
 
   function urlFor(next) {
     if (next.screen === "result" && next.answers.every(function (value) { return value !== null; })) {
-      return basePath() + Score.encodeHash(next.answers);
+      return basePath() + Score.encodeHash(next.answers, next.lengthId);
     }
     return basePath();
   }
@@ -42,7 +49,8 @@
     state = {
       screen: next.screen,
       index: next.index,
-      answers: next.answers.slice()
+      answers: next.answers.slice(),
+      lengthId: next.lengthId || state.lengthId || "m"
     };
     var nextUrl = urlFor(state);
     if (historyOk) {
@@ -51,11 +59,11 @@
       } catch (error) {
         historyOk = false;
         if (state.screen === "result") {
-          location.hash = Score.encodeHash(state.answers);
+          location.hash = Score.encodeHash(state.answers, state.lengthId);
         }
       }
     } else if (state.screen === "result") {
-      location.hash = Score.encodeHash(state.answers);
+      location.hash = Score.encodeHash(state.answers, state.lengthId);
     } else if (location.hash) {
       location.hash = "";
     }
@@ -71,9 +79,9 @@
       return;
     }
     if (state.index > 0) {
-      commit({ screen: "question", index: state.index - 1, answers: state.answers.slice() }, "pushState", true);
+      commit({ screen: "question", index: state.index - 1, answers: state.answers.slice(), lengthId: state.lengthId }, "pushState", true);
     } else {
-      commit({ screen: "intro", index: 0, answers: state.answers.slice() }, "pushState", true);
+      commit({ screen: "intro", index: 0, answers: state.answers.slice(), lengthId: state.lengthId }, "pushState", true);
     }
   }
 
@@ -88,19 +96,19 @@
         historyOk = false;
       }
     }
-    if (state.index < quiz.questions.length - 1) {
-      commit({ screen: "question", index: state.index + 1, answers: answers }, "pushState", true);
+    if (state.index < currentQuestions().length - 1) {
+      commit({ screen: "question", index: state.index + 1, answers: answers, lengthId: state.lengthId }, "pushState", true);
     } else {
-      commit({ screen: "result", index: state.index, answers: answers }, "pushState", true);
+      commit({ screen: "result", index: state.index, answers: answers, lengthId: state.lengthId }, "pushState", true);
     }
   }
 
-  function begin() {
-    commit(blankState("question"), "pushState", true);
+  function begin(lengthId) {
+    commit(blankState("question", lengthId || state.lengthId || "m"), "pushState", true);
   }
 
   function retake() {
-    commit(blankState("intro"), "pushState", true);
+    commit(blankState("intro", state.lengthId || "m"), "pushState", true);
   }
 
   function focusHeading() {
@@ -151,16 +159,27 @@
     quiz.intro.forEach(function (paragraph) {
       section.appendChild(el("p", { className: "prose", text: paragraph }));
     });
-    section.appendChild(el("div", { className: "actions" }, [
-      el("button", { type: "button", className: "btn btn-begin", onClick: begin, text: "Begin" })
-    ]));
+    section.appendChild(el("p", { className: "length-legend", id: "length-legend", text: "Choose a length to begin." }));
+    var picker = el("div", { className: "length-picker", role: "group", "aria-labelledby": "length-legend" });
+    (quiz.lengths || []).forEach(function (item) {
+      var button = el("button", {
+        type: "button",
+        className: "length-option",
+        onClick: function () { begin(item.id); }
+      });
+      button.appendChild(el("span", { className: "length-name", text: item.name }));
+      button.appendChild(el("span", { className: "length-meta", text: item.count + " questions" }));
+      picker.appendChild(button);
+    });
+    section.appendChild(picker);
     app.appendChild(section);
   }
 
   function renderQuestion() {
     document.title = baseTitle;
-    var question = quiz.questions[state.index];
-    var total = quiz.questions.length;
+    var questions = currentQuestions();
+    var question = questions[state.index];
+    var total = questions.length;
     var number = state.index + 1;
     var section = el("section", { className: "screen", "aria-labelledby": "screen-heading" });
     var labelId = "progress-label";
@@ -198,14 +217,20 @@
   }
 
   function renderResult() {
-    var result = Score.scoreAnswers(quiz.questions, state.answers);
+    var questions = currentQuestions();
+    var result = Score.scoreAnswers(questions, state.answers);
     var archetype = quiz.archetypes[result.archetypeId] || {
       title: "An unclear result",
       description: "These answers do not match a prepared result."
     };
+    var lengthText = Score.lengthLabel(quiz, state.lengthId);
+    var cardOptions = { lengthLabel: lengthText };
     document.title = archetype.title + " · " + baseTitle;
     var section = el("section", { className: "screen", "aria-labelledby": "screen-heading" });
     section.appendChild(el("p", { className: "result-kicker", text: "Your result" }));
+    if (lengthText) {
+      section.appendChild(el("p", { className: "result-length", text: lengthText }));
+    }
     section.appendChild(el("h2", { id: "screen-heading", className: "archetype", "data-archetype": result.archetypeId, text: archetype.title }));
     section.appendChild(el("p", { className: "prose", text: archetype.description }));
     section.appendChild(renderPlot(result));
@@ -233,7 +258,7 @@
         className: "btn btn-ghost",
         onClick: function () {
           if (!Card) return;
-          Card.save(result, archetype, status);
+          Card.save(result, archetype, status, cardOptions);
         },
         text: "Save image"
       })
@@ -242,7 +267,7 @@
       actions.push(el("button", {
         type: "button",
         className: "btn btn-ghost",
-        onClick: function () { Card.copy(result, archetype, status); },
+        onClick: function () { Card.copy(result, archetype, status, cardOptions); },
         text: "Copy image"
       }));
     }
@@ -259,7 +284,7 @@
       actions.push(el("button", {
         type: "button",
         className: "btn btn-ghost",
-        onClick: function () { Card.shareImage(result, archetype, status); },
+        onClick: function () { Card.shareImage(result, archetype, status, cardOptions); },
         text: "Share image"
       }));
     }
@@ -281,7 +306,7 @@
   }
 
   function shareUrl() {
-    return location.href.split("#")[0] + Score.encodeHash(state.answers);
+    return location.href.split("#")[0] + Score.encodeHash(state.answers, state.lengthId);
   }
 
   function shareSummary(result) {
@@ -327,7 +352,7 @@
   }
 
   function share(status, linkField) {
-    var result = Score.scoreAnswers(quiz.questions, state.answers);
+    var result = Score.scoreAnswers(currentQuestions(), state.answers);
     var url = shareUrl();
     var payload = { title: document.title, text: shareSummary(result), url: url };
     linkField.value = url;
@@ -509,7 +534,7 @@
     var existing = app.querySelector(".plot");
     if (!existing) return;
     try {
-      var result = Score.scoreAnswers(quiz.questions, state.answers);
+      var result = Score.scoreAnswers(currentQuestions(), state.answers);
       var next = renderPlot(result);
       existing.parentNode.replaceChild(next, existing);
     } catch (error) {}
@@ -517,15 +542,16 @@
 
   window.addEventListener("hashchange", function () {
     var hashResult = /^#r=/.test(location.hash);
-    var decoded = hashResult ? Score.decodeLocation(location.hash, "", quiz.questions) : null;
+    var decoded = hashResult ? Score.decodeLocation(location.hash, "", quiz) : null;
     if (decoded) {
       state = {
         screen: "result",
-        index: quiz.questions.length - 1,
-        answers: decoded
+        index: decoded.indices.length - 1,
+        answers: decoded.indices,
+        lengthId: decoded.lengthId
       };
     } else if (hashResult || (!location.hash && state.screen === "result")) {
-      state = blankState("intro");
+      state = blankState("intro", state.lengthId);
     } else {
       return;
     }
@@ -535,19 +561,29 @@
 
   window.addEventListener("popstate", function (event) {
     if (!event.state || !event.state.screen || !event.state.answers) return;
+    var lengthId = event.state.lengthId;
+    if (!lengthId) {
+      lengthId = event.state.answers.length === 8 ? "s" : event.state.answers.length === 16 ? "m" : "l";
+    }
     state = {
       screen: event.state.screen,
       index: event.state.index || 0,
-      answers: event.state.answers.slice()
+      answers: event.state.answers.slice(),
+      lengthId: lengthId
     };
     render();
     window.scrollTo(0, 0);
     focusHeading();
   });
 
-  var restored = Score.decodeLocation(location.hash, location.search, quiz.questions);
+  var restored = Score.decodeLocation(location.hash, location.search, quiz);
   if (restored) {
-    state = { screen: "result", index: quiz.questions.length - 1, answers: restored };
+    state = {
+      screen: "result",
+      index: restored.indices.length - 1,
+      answers: restored.indices,
+      lengthId: restored.lengthId
+    };
   }
   commit(state, "replaceState", false);
 })();

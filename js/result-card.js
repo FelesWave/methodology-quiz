@@ -114,7 +114,7 @@
     ctx.restore();
   }
 
-  function drawCard(result, archetype) {
+  function drawCard(result, archetype, options) {
     var canvas = document.createElement("canvas");
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
@@ -162,7 +162,10 @@
     ctx.fillStyle = LIGHT.inkSoft;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("YOUR RESULT", pad, y);
+    var kicker = "YOUR RESULT";
+    var lengthLabel = options && options.lengthLabel ? String(options.lengthLabel) : "";
+    if (lengthLabel) kicker += "  ·  " + lengthLabel.toUpperCase();
+    ctx.fillText(kicker, pad, y);
 
     y += 70;
     var title = archetype && archetype.title ? archetype.title : "A result";
@@ -251,9 +254,9 @@
     return canvas;
   }
 
-  function render(result, archetype) {
+  function render(result, archetype, options) {
     return waitForFonts().then(function () {
-      return drawCard(result, archetype);
+      return drawCard(result, archetype, options || {});
     });
   }
 
@@ -303,8 +306,8 @@
     }
   }
 
-  function save(result, archetype, status) {
-    return render(result, archetype).then(toBlob).then(function (blob) {
+  function save(result, archetype, status, options) {
+    return render(result, archetype, options).then(toBlob).then(function (blob) {
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
@@ -319,12 +322,12 @@
     });
   }
 
-  function copy(result, archetype, status) {
+  function copy(result, archetype, status, options) {
     if (!canCopyImage()) {
       if (status) status.textContent = "Copying images is not supported in this browser. You can save the image instead.";
       return Promise.resolve();
     }
-    var blobPromise = render(result, archetype).then(toBlob);
+    var blobPromise = render(result, archetype, options).then(toBlob);
     var item;
     try {
       item = new ClipboardItem({ "image/png": blobPromise });
@@ -344,11 +347,11 @@
     });
   }
 
-  function shareImage(result, archetype, status) {
-    return render(result, archetype).then(toBlob).then(function (blob) {
+  function shareImage(result, archetype, status, options) {
+    return render(result, archetype, options).then(toBlob).then(function (blob) {
       var file = fileFromBlob(blob);
       if (!canShareThis(file)) {
-        return save(result, archetype, status);
+        return save(result, archetype, status, options);
       }
       var payload = {
         files: [file],
@@ -362,7 +365,7 @@
           if (status) status.textContent = "Share cancelled.";
           return;
         }
-        return save(result, archetype, status);
+        return save(result, archetype, status, options);
       });
     }).catch(function () {
       if (status) status.textContent = "Couldn't share the image. You can save it instead.";

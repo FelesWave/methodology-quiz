@@ -1,6 +1,6 @@
 # Word Sorcery · Mysticism · Clarity
 
-A short compass for how someone justifies a claim, and how they put it into words. Eight questions place the answers inside an equilateral triangle:
+A short compass for how someone justifies a claim, and how they put it into words. You can take a short (8), standard (16), or long (24) quiz. The answers are placed inside an equilateral triangle:
 
 - **Word Sorcery** — elaborate verbal scaffolding
 - **Mysticism** — knowing that does not depend on argument
@@ -67,7 +67,7 @@ If the site is served at `https://your-name.github.io/word-sorcery/`, the four v
 - `https://example.com/` → `https://your-name.github.io/word-sorcery/`
 - `assets/og-image.png` → `https://your-name.github.io/word-sorcery/assets/og-image.png`
 
-Social crawlers read the card from the HTML file. They do not run the quiz, so every share shows the same title image. The result itself travels in the link: `#r=` followed by the eight answer indexes, starting at zero. Opening that link shows the reading. `?r=` works as well; the page rewrites it to the hash form.
+Social crawlers read the card from the HTML file. They do not run the quiz, so every share shows the same title image. The result itself travels in the link: `#r=s.`, `#r=m.`, or `#r=l.` (short, standard, or long) followed by the answer indexes, starting at zero. An older link with eight indexes and no prefix still opens the short quiz. `?r=` works as well; the page rewrites it to the hash form.
 
 ## Edit the questions
 
@@ -84,7 +84,7 @@ A consistent choice of pure answers lands on a corner. A consistent choice of ev
 
 The center is used when the highest and lowest shares differ by 12 percentage points or less. A named blend is used when the top two shares are within 8 points of each other and the second is at least 8 points above the third. Otherwise the leading pole names the reading. Those cutoffs are `CENTER_SPREAD` and `BLEND_GAP` in `js/score.js`.
 
-Keep the three pole ids (`word`, `mysticism`, `clarity`) as they are. You can change the display names in `poles`. If you add or remove a question, the share link format follows automatically: one index per question, separated by commas. Run `node js/test-score.js` after editing. It expects eight questions in the shipped quiz, a pure answer for each pole on every question, one even three-pole answer on every question, and a 1200×630 `assets/og-image.png`.
+Keep the three pole ids (`word`, `mysticism`, `clarity`) as they are. You can change the display names in `poles`. Length options and question counts live in `lengths`. Short is the first 8 questions, standard the first 16, and long the full 24, in that fixed order. Run `node js/test-score.js` after editing. It expects those three lengths, a pure answer for each pole on every question, one even three-pole answer on every question, working short/standard/long share links, and a 1200×630 `assets/og-image.png`.
 
 The triangle drawing and the test use the same geometry, from `js/score.js`. To redraw the favicon and the share image after a visual change, run:
 

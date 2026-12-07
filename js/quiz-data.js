@@ -3,15 +3,17 @@
 
    Each answer carries weights for three poles: word, mysticism, clarity.
    Use non-negative numbers. They do not need to add up to any fixed total.
-   The result is each pole's share of the weight collected across all eight answers.
+   The result is each pole's share of the weight collected across the answers in the chosen length.
 
    A pure pull puts weight on one pole and zero on the others:
      { word: 3, mysticism: 0, clarity: 0 }
    An even pull uses the same positive number on all three:
      { word: 1, mysticism: 1, clarity: 1 }
 
-   The share link stores the chosen answer index on each question, counting from
-   zero, separated by commas: #r=0,2,1,3,0,2,1,3
+   The share link stores a length code and the chosen answer index on each
+   question, counting from zero: #r=s.0,2,1,3,0,2,1,3 (short), #r=m.... (standard),
+   or #r=l.... (long). An older link with eight indexes and no prefix, such as
+   #r=0,2,1,3,0,2,1,3, still opens the short quiz.
    Archetype texts live at the bottom of this file, under the same keys the
    scorer produces: word, mysticism, clarity, word+mysticism, word+clarity,
    mysticism+clarity, and center.
@@ -19,12 +21,17 @@
 (function (root) {
   var data = {
     title: "Word Sorcery · Mysticism · Clarity",
-    kicker: "A short quiz",
+    kicker: "A quiz",
     lede: "How you back up what you believe, and how you say it.",
     intro: [
-      "This short quiz is about how you back up what you believe, and how you put it into words.",
+      "This quiz is about how you back up what you believe, and how you put it into words.",
       "Word Sorcery means you trust precise, careful language to make an idea exact. Mysticism means you trust a gut feeling or direct experience, even when words can't fully explain it. Clarity means you trust the simplest sentence that still tells the truth, and you want to know what would prove it wrong.",
-      "Eight questions. There is no grade. At the end you will see a point on a triangle and a short result."
+      "There is no grade. At the end you will see a point on a triangle and a short result."
+    ],
+    lengths: [
+      { id: "s", name: "Short", count: 8 },
+      { id: "m", name: "Standard", count: 16 },
+      { id: "l", name: "Long", count: 24 }
     ],
     poles: {
       word: { name: "Word Sorcery" },
@@ -200,7 +207,344 @@
           }
         ]
       }
-    ],
+
+      ,
+      {
+        text: "You are writing about a complicated topic.",
+        answers: [
+          {
+            text: "I look for the simplest way to say it truthfully.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I choose my words carefully so the meaning stays exact.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I try to describe what it is like from experience.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I write it clearly, and I am careful about the wording.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "Someone disagrees with you.",
+        answers: [
+          {
+            text: "I ask whether they have experienced the same thing.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I ask what evidence would change either of our minds.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I check whether we are using the same words differently.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I try to find clear wording we can both understand.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You have to teach an idea to a group.",
+        answers: [
+          {
+            text: "I define the important terms before I go further.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I explain it in plain words, with care for the details.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          },
+          {
+            text: "I give a simple explanation and a clear example.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I try to help them experience it for themselves.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          }
+        ]
+      },
+      {
+        text: "Something you read feels important, but you can't explain why.",
+        answers: [
+          {
+            text: "I trust that feeling, even if I can't explain it yet.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I wait until I can say clearly what it means.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I study the wording to see exactly what it says.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I pay attention to the feeling and try to say it clearly.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You're deciding whether to change your mind.",
+        answers: [
+          {
+            text: "I look at the facts and see if they still support me.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I notice whether it still feels true to my experience.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I check whether I was mixing up two different meanings.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I look again at the facts and at what I know.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "A friend uses a word you don't know.",
+        answers: [
+          {
+            text: "I ask them to define exactly what they mean by it.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I ask them to say it in simpler words.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I try to sense the meaning from how they use it.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I ask what it means and listen to how they use it.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You need to summarize a long argument.",
+        answers: [
+          {
+            text: "I state the main claim in one plain sentence.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I keep the key terms so the meanings stay distinct.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I keep the part that is hard to put into words.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I shorten it carefully, in plain and precise words.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You think two people are not talking about the same thing.",
+        answers: [
+          {
+            text: "I check if they are using the same word differently.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I restate each person's point in simple words.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I ask what each person has actually experienced.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I try to make the wording clear for both of them.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You react strongly to an idea before you can explain why.",
+        answers: [
+          {
+            text: "I take that reaction seriously, even before I can explain it.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I wait until I can say clearly what I think.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I try to name exactly what I am reacting to.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I notice the reaction and try to put it into words.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "Someone asks you to get to the point.",
+        answers: [
+          {
+            text: "I give them the main claim in one sentence.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I start by defining the key terms.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I say a short version may leave out too much.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I give a short version that still uses careful wording.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You're checking whether a claim is true.",
+        answers: [
+          {
+            text: "I look for facts that would prove it right or wrong.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I make sure the key words have a clear, consistent meaning.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I ask whether it matches what I have experienced.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I want a clearly worded claim I can check against experience.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "Two people use the same word, and you think they mean different things.",
+        answers: [
+          {
+            text: "I ask each person to define the word carefully.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I ask each of them to give a simple example.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I listen for the experience behind what each person is saying.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I try to get a clear and exact sense of each meaning.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "A friend asks for advice about a hard decision.",
+        answers: [
+          {
+            text: "I ask what their gut feeling is and take it seriously.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I help them state the options clearly and check the facts.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I help them define the key words they are using.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I help them say it clearly, without ignoring what they feel.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "Something feels off, but you can't explain why.",
+        answers: [
+          {
+            text: "I trust that feeling and try to learn more from it.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I don't treat it as settled until I can say why.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I try to describe more precisely what feels off.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I take the feeling seriously and try to describe it clearly.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "Someone in a discussion asks you to define a key word.",
+        answers: [
+          {
+            text: "I give a careful, exact definition before I go on.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I give a simple definition and an example.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I describe the experience the word is pointing to.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I define it simply and carefully.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      },
+      {
+        text: "You look back at something you used to believe.",
+        answers: [
+          {
+            text: "I can see where the evidence was weaker than I thought.",
+            weights: { word: 0, mysticism: 0, clarity: 3 }
+          },
+          {
+            text: "I can see that I was using a word too loosely.",
+            weights: { word: 3, mysticism: 0, clarity: 0 }
+          },
+          {
+            text: "I can see that I didn't really understand it from experience.",
+            weights: { word: 0, mysticism: 3, clarity: 0 }
+          },
+          {
+            text: "I can see more clearly what I got wrong, and why.",
+            weights: { word: 1, mysticism: 1, clarity: 1 }
+          }
+        ]
+      }    ],
     archetypes: {
       word: {
         title: "The Verbal Architect",

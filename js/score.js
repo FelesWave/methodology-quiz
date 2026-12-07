@@ -192,19 +192,39 @@
     });
   }
 
+  function lengthEntry(quiz, lengthId) {
+    var list = quiz && quiz.lengths;
+    if (!list) return null;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].id === lengthId) return list[i];
+    }
+    return null;
+  }
+
+  function questionsForLength(quiz, lengthId) {
+    var entry = lengthEntry(quiz, lengthId);
+    if (!entry || !quiz || !quiz.questions) return null;
+    if (entry.count > quiz.questions.length) return null;
+    return quiz.questions.slice(0, entry.count);
+  }
+
+  function lengthLabel(quiz, lengthId) {
+    var entry = lengthEntry(quiz, lengthId);
+    if (!entry) return "";
+    return entry.name + " quiz · " + entry.count + " questions";
+  }
+
   function encodeAnswers(indices) {
     return indices.join(",");
   }
 
-  function encodeHash(indices) {
-    return "#r=" + encodeAnswers(indices);
+  function encodeHash(indices, lengthId) {
+    var body = encodeAnswers(indices);
+    if (lengthId) return "#r=" + lengthId + "." + body;
+    return "#r=" + body;
   }
 
-  function decodeAnswers(value, questions) {
-    if (value == null) return null;
-    var raw = String(value).trim();
-    if (!raw) return null;
-    var parts = raw.split(",");
+  function partsToIndices(parts, questions) {
     if (!questions || parts.length !== questions.length) return null;
     var indices = [];
     for (var i = 0; i < parts.length; i += 1) {
@@ -216,18 +236,63 @@
     return indices;
   }
 
-  function decodeLocation(hash, search, questions) {
+  function parseResultCode(value) {
+    if (value == null) return null;
+    var raw = String(value).trim();
+    if (!raw) return null;
+    var lengthId = null;
+    var body = raw;
+    var match = raw.match(/^([sml])\.(.*)$/);
+    if (match) {
+      lengthId = match[1];
+      body = match[2];
+    }
+    if (!body) return null;
+    return { lengthId: lengthId, parts: body.split(",") };
+  }
+
+  function decodeAnswers(value, questions) {
+    var parsed = parseResultCode(value);
+    if (!parsed) return null;
+    return partsToIndices(parsed.parts, questions);
+  }
+
+  function decodeResult(value, quiz) {
+    var parsed = parseResultCode(value);
+    if (!parsed || !quiz) return null;
+    var lengthId = parsed.lengthId;
+    if (!lengthId) {
+      if (parsed.parts.length === 8) lengthId = "s";
+      else return null;
+    }
+    var questions = questionsForLength(quiz, lengthId);
+    if (!questions) return null;
+    var indices = partsToIndices(parsed.parts, questions);
+    if (!indices) return null;
+    return { lengthId: lengthId, indices: indices };
+  }
+
+  function extractCode(hash, search) {
     var hashText = hash || "";
     if (hashText.charAt(0) === "#") hashText = hashText.slice(1);
-    if (hashText.indexOf("r=") === 0) {
-      return decodeAnswers(hashText.slice(2), questions);
-    }
+    if (hashText.indexOf("r=") === 0) return hashText.slice(2);
     var query = search || "";
     if (query.charAt(0) === "?") query = query.slice(1);
     if (!query) return null;
     var params = new URLSearchParams(query);
     if (!params.has("r")) return null;
-    return decodeAnswers(params.get("r"), questions);
+    return params.get("r");
+  }
+
+  function decodeLocation(hash, search, quiz) {
+    var code = extractCode(hash, search);
+    if (code == null) return null;
+    if (quiz && Array.isArray(quiz.questions) && quiz.lengths) {
+      return decodeResult(code, quiz);
+    }
+    var indices = decodeAnswers(code, quiz);
+    if (!indices) return null;
+    return { lengthId: indices.length === 8 ? "s" : null, indices: indices };
   }
 
   function sideLengths(geometry) {
@@ -265,7 +330,12 @@
     encodeAnswers: encodeAnswers,
     encodeHash: encodeHash,
     decodeAnswers: decodeAnswers,
+    decodeResult: decodeResult,
     decodeLocation: decodeLocation,
+    lengthEntry: lengthEntry,
+    questionsForLength: questionsForLength,
+    lengthLabel: lengthLabel,
+    parseResultCode: parseResultCode,
     sideLengths: sideLengths
   };
 
