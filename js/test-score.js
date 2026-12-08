@@ -238,6 +238,122 @@ assert(touch.width === 180 && touch.height === 180, "apple touch icon is 180");
 var favicon = pngSize(path.join(root, "assets", "favicon.png"));
 assert(favicon.width === 32 && favicon.height === 32, "favicon png is 32");
 
+
+/* Thirteen archetype regions. */
+var ALL_ARCHETYPES = [
+  "word", "mysticism", "clarity",
+  "word+mysticism", "word+clarity", "mysticism+clarity",
+  "word>mysticism", "mysticism>word", "word>clarity", "clarity>word",
+  "mysticism>clarity", "clarity>mysticism", "center"
+];
+assert(Object.keys(quiz.archetypes).length === 13, "13 archetypes are defined, got " + Object.keys(quiz.archetypes).length);
+assert(quiz.archetypeOrder && quiz.archetypeOrder.length === 13, "archetypeOrder lists 13 ids");
+ALL_ARCHETYPES.forEach(function (id) {
+  var a = quiz.archetypes[id];
+  assert(a, "archetype " + id + " exists");
+  ["title", "tagline", "description", "strengths", "blindSpots"].forEach(function (field) {
+    assert(a && typeof a[field] === "string" && a[field].length > 0, "archetype " + id + " has " + field);
+  });
+  assert(quiz.archetypeOrder.indexOf(id) !== -1, "archetypeOrder includes " + id);
+});
+var titlesSeen = {};
+Object.keys(quiz.archetypes).forEach(function (id) {
+  var title = quiz.archetypes[id].title;
+  assert(!titlesSeen[title], "archetype title is unique: " + title);
+  titlesSeen[title] = true;
+});
+
+var regionCases = [
+  [{ word: 1, mysticism: 0, clarity: 0 }, "word"],
+  [{ word: 0, mysticism: 1, clarity: 0 }, "mysticism"],
+  [{ word: 0, mysticism: 0, clarity: 1 }, "clarity"],
+  [{ word: 0.5, mysticism: 0.5, clarity: 0 }, "word+mysticism"],
+  [{ word: 0.5, mysticism: 0, clarity: 0.5 }, "word+clarity"],
+  [{ word: 0, mysticism: 0.5, clarity: 0.5 }, "mysticism+clarity"],
+  [{ word: 0.62, mysticism: 0.36, clarity: 0.02 }, "word>mysticism"],
+  [{ word: 0.36, mysticism: 0.62, clarity: 0.02 }, "mysticism>word"],
+  [{ word: 0.62, mysticism: 0.02, clarity: 0.36 }, "word>clarity"],
+  [{ word: 0.36, mysticism: 0.02, clarity: 0.62 }, "clarity>word"],
+  [{ word: 0.02, mysticism: 0.62, clarity: 0.36 }, "mysticism>clarity"],
+  [{ word: 0.02, mysticism: 0.36, clarity: 0.62 }, "clarity>mysticism"],
+  [{ word: 1 / 3, mysticism: 1 / 3, clarity: 1 / 3 }, "center"],
+  [{ word: 0.5, mysticism: 0.25, clarity: 0.25 }, "word"],
+  [{ word: 0.85, mysticism: 0.1, clarity: 0.05 }, "word"]
+];
+regionCases.forEach(function (c) {
+  var got = score.classify(c[0]);
+  assert(got === c[1], "region " + JSON.stringify(c[0]) + " -> " + c[1] + ", got " + got);
+});
+
+/* Boundaries: inclusive where the rule says <=, exclusive where it says <. */
+var C = score.REGION_CENTER_SPREAD;
+var E = score.REGION_EVEN_BLEND;
+var T = score.REGION_PAIR_TAIL;
+function shares(p1, p2, p3) { return { clarity: p1, word: p2, mysticism: p3 }; }
+// center boundary on spread = p1 - p3
+var onCenter = shares((1 + C) / 3 + 0, (1 - C / 2) / 3, (1 - C / 2) / 3);
+// construct exactly: p1 = 1/3 + 2C/3? Simpler: use p1 = (1+2s)/3? Let s = spread.
+function tripleForSpread(s) {
+  // p2 = p3, p1 = p3 + s, p1 + 2 p3 = 1 -> p3 = (1 - s) / 3, p1 = p3 + s
+  var p3 = (1 - s) / 3;
+  return shares(p3 + s, p3, p3);
+}
+assert(score.classify(tripleForSpread(C)) === "center", "spread exactly CENTER is center, got " + score.classify(tripleForSpread(C)));
+assert(score.classify(tripleForSpread(C + 0.01)) === "clarity", "spread just above CENTER with equal lower poles is pure, got " + score.classify(tripleForSpread(C + 0.01)));
+
+// On an edge (p3 = 0): even blend when p1 - p2 <= EVEN, leaning when EVEN < p1 - p2 and p2 >= TAIL, pure when p2 < TAIL.
+function edge(p1) { return shares(p1, 1 - p1, 0); } // clarity leads, word second
+var evenEdgeTop = (1 + E) / 2; // p1 - p2 = E
+assert(score.classify(edge(evenEdgeTop)) === "word+clarity", "edge at lead == EVEN is even blend, got " + score.classify(edge(evenEdgeTop)));
+assert(score.classify(edge(evenEdgeTop + 0.01)) === "clarity>word", "edge just past EVEN is leaning, got " + score.classify(edge(evenEdgeTop + 0.01)));
+var pureEdgeTop = 1 - T; // p2 = T
+assert(score.classify(edge(pureEdgeTop)) === "clarity>word", "edge at second == TAIL is still leaning, got " + score.classify(edge(pureEdgeTop)));
+assert(score.classify(edge(pureEdgeTop + 0.01)) === "clarity", "edge past TAIL is pure, got " + score.classify(edge(pureEdgeTop + 0.01)));
+
+// Ties are deterministic: equal top two -> even blend; equal lower two -> pure leader.
+assert(score.classify({ word: 0.45, mysticism: 0.45, clarity: 0.10 }) === "word+mysticism", "tied top two is even blend");
+assert(score.classify({ word: 0.6, mysticism: 0.2, clarity: 0.2 }) === "word", "tied lower two is pure leader");
+
+// Every point on a fine grid maps to exactly one known archetype, and all 13 appear.
+var gridN = 60;
+var seen = {};
+var gridCount = 0;
+for (var gi = 0; gi <= gridN; gi += 1) {
+  for (var gj = 0; gj <= gridN - gi; gj += 1) {
+    var b = { clarity: gi / gridN, word: gj / gridN, mysticism: (gridN - gi - gj) / gridN };
+    var id = score.classify(b);
+    assert(ALL_ARCHETYPES.indexOf(id) !== -1 && quiz.archetypes[id], "grid point maps to a known archetype: " + id);
+    seen[id] = true;
+    gridCount += 1;
+  }
+}
+ALL_ARCHETYPES.forEach(function (id) {
+  assert(seen[id], "archetype region " + id + " appears in the triangle");
+});
+assert(gridCount > 1000, "grid covered the triangle");
+
+// Unnormalized weights give the same region as normalized shares.
+assert(score.classify({ word: 6, mysticism: 3, clarity: 1 }) === score.classify({ word: 0.6, mysticism: 0.3, clarity: 0.1 }), "classify normalizes its input");
+
+// Old 8-answer links still decode and land in a known archetype at every length.
+["s", "m", "l"].forEach(function (lengthId) {
+  var set = score.questionsForLength(quiz, lengthId);
+  var reached = {};
+  for (var trial = 0; trial < 4000; trial += 1) {
+    var idx = set.map(function (q) { return Math.floor(Math.random() * q.answers.length); });
+    var code = score.encodeHash(idx, lengthId);
+    var decoded = score.decodeLocation(code, "", quiz);
+    assert(decoded && decoded.lengthId === lengthId, lengthId + " link decodes");
+    var r = score.scoreAnswers(set, decoded.indices);
+    assert(quiz.archetypes[r.archetypeId], lengthId + " result has archetype " + r.archetypeId);
+    reached[r.archetypeId] = true;
+  }
+});
+var oldLink = score.decodeLocation("#r=0,3,1,3,2,2,2,3", "", quiz);
+assert(oldLink && oldLink.lengthId === "s", "old 8-answer link decodes as short");
+var oldResult = score.scoreAnswers(score.questionsForLength(quiz, "s"), oldLink.indices);
+assert(quiz.archetypes[oldResult.archetypeId], "old link gets a known archetype: " + oldResult.archetypeId);
+
 if (failed) {
   console.error(failed + " check(s) failed");
   process.exit(1);

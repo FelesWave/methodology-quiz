@@ -183,6 +183,19 @@
       y += titleSize * 1.1;
     });
 
+    var tagline = archetype && archetype.tagline ? archetype.tagline : "";
+    if (tagline) {
+      y -= titleSize * 0.25;
+      ctx.font = "italic 36px " + SERIF;
+      ctx.fillStyle = LIGHT.inkSoft;
+      var tagLines = wrapText(ctx, tagline, titleWidth);
+      tagLines.forEach(function (line) {
+        ctx.fillText(line, pad, y + 14);
+        y += 50;
+      });
+      ctx.fillStyle = LIGHT.ink;
+    }
+
     y += 18;
     var urlY = HEIGHT - 64;
     var meterH = 52;

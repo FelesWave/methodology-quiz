@@ -10,8 +10,6 @@
 */
 (function (root) {
   var POLES = ["word", "mysticism", "clarity"];
-  var CENTER_SPREAD = 0.12;
-  var BLEND_GAP = 0.08;
 
   function buildGeometry() {
     var side = 240;
@@ -105,22 +103,48 @@
     }).join("+");
   }
 
-  function classify(bary) {
-    var ranked = POLES.slice().sort(function (a, b) {
-      var delta = bary[b] - bary[a];
+  /* Thirteen result regions, decided only from the normalized shares.
+     Let p1 >= p2 >= p3 be the three shares, sorted from largest to smallest.
+       spread = p1 - p3   (how spread out the three are)
+       lead   = p1 - p2   (how far the top pole is ahead of the second)
+       tail   = p2 - p3   (how far the second pole is ahead of the third)
+     1. spread <= REGION_CENTER_SPREAD      -> the balanced center
+     2. tail   <  REGION_PAIR_TAIL          -> pure top pole (the second and third are both far behind)
+     3. lead   <= REGION_EVEN_BLEND         -> even blend of the top two poles
+     4. otherwise                           -> leaning blend: top pole leads, second pole is close behind
+     Ties in the ranking use the fixed pole order word, mysticism, clarity, so the
+     result is always deterministic and every point lands in exactly one region. */
+  var REGION_CENTER_SPREAD = 0.12;
+  var REGION_EVEN_BLEND = 0.10;
+  var REGION_PAIR_TAIL = 0.12;
+
+  function rankPoles(bary) {
+    return POLES.slice().sort(function (a, b) {
+      var delta = (bary[b] || 0) - (bary[a] || 0);
       if (delta !== 0) return delta;
       return POLES.indexOf(a) - POLES.indexOf(b);
     });
-    var spread = bary[ranked[0]] - bary[ranked[2]];
-    if (spread <= CENTER_SPREAD) {
+  }
+
+  function classify(bary) {
+    var clean = clampWeights(bary);
+    var ranked = rankPoles(clean);
+    var p1 = clean[ranked[0]];
+    var p2 = clean[ranked[1]];
+    var p3 = clean[ranked[2]];
+    var sum = p1 + p2 + p3;
+    if (sum > 0) {
+      p1 /= sum;
+      p2 /= sum;
+      p3 /= sum;
+    } else {
       return "center";
     }
-    var gapTop = bary[ranked[0]] - bary[ranked[1]];
-    var gapRest = bary[ranked[1]] - bary[ranked[2]];
-    if (gapTop <= BLEND_GAP && gapRest >= BLEND_GAP) {
-      return blendKey(ranked[0], ranked[1]);
-    }
-    return ranked[0];
+    var eps = 1e-9;
+    if (p1 - p3 <= REGION_CENTER_SPREAD + eps) return "center";
+    if (p2 - p3 < REGION_PAIR_TAIL - eps) return ranked[0];
+    if (p1 - p2 <= REGION_EVEN_BLEND + eps) return blendKey(ranked[0], ranked[1]);
+    return ranked[0] + ">" + ranked[1];
   }
 
   function scoreWeights(weightList) {
@@ -311,8 +335,9 @@
 
   var api = {
     POLES: POLES,
-    CENTER_SPREAD: CENTER_SPREAD,
-    BLEND_GAP: BLEND_GAP,
+    REGION_CENTER_SPREAD: REGION_CENTER_SPREAD,
+    REGION_EVEN_BLEND: REGION_EVEN_BLEND,
+    REGION_PAIR_TAIL: REGION_PAIR_TAIL,
     GEOMETRY: GEOMETRY,
     clampWeights: clampWeights,
     sumWeights: sumWeights,

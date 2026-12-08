@@ -548,33 +548,104 @@
     archetypes: {
       word: {
         title: "The Verbal Architect",
-        description: "You trust careful, precise language to make an idea exact. You define key words and keep different ideas from getting mixed up. That is how you make a claim you can trust. Your strength is precision. The risk is spending so much time on wording that you lose track of the actual idea."
+        tagline: "You trust precise, careful language.",
+        description: "You use careful wording to make an idea exact. You define key words and keep different ideas from getting mixed up.",
+        strengths: "You can make fine distinctions clear to other people.",
+        blindSpots: "You may spend so much time on wording that you lose track of the actual idea."
       },
       mysticism: {
         title: "The Direct Knower",
-        description: "You trust what you know from experience or gut feeling, even before you have an argument for it. Words can help, but they can't replace experiencing something yourself. Your strength is trusting direct experience. The risk is that you may believe something you cannot explain or check."
+        tagline: "You trust experience and gut feeling.",
+        description: "You trust what you know from experience or gut feeling, even before you have an argument for it. Words can help, but they do not replace experiencing something yourself.",
+        strengths: "You notice what you have actually experienced.",
+        blindSpots: "You may believe something you cannot explain or check."
       },
       clarity: {
         title: "The Plain Speaker",
-        description: "You want the simplest sentence that still tells the truth. You also want to know what would prove it wrong. You won't rely on fancy wording or unexplained feelings until they can be said clearly. Your strength is a claim other people can repeat, check, and take back if needed. The risk is leaving out an important detail just to keep things simple."
+        tagline: "You want the simplest true sentence.",
+        description: "You want the simplest sentence that still tells the truth. You also want to know what would prove it wrong.",
+        strengths: "Other people can repeat, check, and correct what you say.",
+        blindSpots: "You may leave out an important detail just to keep things simple."
       },
       "word+mysticism": {
         title: "The Oracular Stylist",
-        description: "You think careful, even unusual wording can express ideas that are hard to say simply. You trust writing that is hard to summarize, especially when the words were chosen carefully. Your strength is finding words for things that are hard to explain. The risk is using language that is so unusual that people can't question it clearly."
+        tagline: "You use careful words for things that are hard to explain.",
+        description: "You rely on careful wording and on experience or gut feeling about equally. You think carefully chosen words can express ideas that are hard to say simply.",
+        strengths: "You can find words for things that are hard to explain.",
+        blindSpots: "Your wording may be so unusual that people cannot question it clearly."
       },
       "word+clarity": {
         title: "The Exacting Stylist",
-        description: "You care about being precise when you think and when you write. You will keep a difficult word if it makes a claim more exact. You still expect that claim to make sense in everyday language. Your strength is careful wording that other people can still check. The risk is over-defining something when one clear example would have been enough."
+        tagline: "You want wording that is both precise and plain.",
+        description: "You rely on precise terms and on plain, simple sentences about equally. You will keep a difficult word if it makes a claim more exact, and you still expect the claim to make sense in everyday language.",
+        strengths: "Your wording can be careful and still easy to check.",
+        blindSpots: "You may over-define something when one clear example would have been enough."
       },
       "mysticism+clarity": {
         title: "The Lucid Witness",
-        description: "You trust what you know from direct experience, and you still try to say it in a sentence a stranger could use. Experience comes first. Saying it plainly is how you check it and how you share it. Your strength is putting real experience into simple words. The risk is a simple sentence that depends on a feeling other people can't check."
+        tagline: "You put direct experience into plain words.",
+        description: "You rely on direct experience and on plain wording about equally. You trust what you know from experience, and you still try to say it in a sentence a stranger could use.",
+        strengths: "You can put real experience into simple words.",
+        blindSpots: "Your simple sentence may depend on a feeling other people cannot check."
+      },
+      "word>mysticism": {
+        title: "The Careful Intuitive",
+        tagline: "Precise wording first. Experience is your second approach.",
+        description: "You mostly rely on careful, precise language. Experience and gut feeling are your second way of backing up a claim.",
+        strengths: "You can define an idea exactly and still respect what you know from experience.",
+        blindSpots: "You may lean on careful wording even when your experience is the stronger reason."
+      },
+      "mysticism>word": {
+        title: "The Intuitive Stylist",
+        tagline: "Experience first. Careful wording is your second approach.",
+        description: "You mostly trust experience and gut feeling. Careful, precise language is your second way of putting that into words.",
+        strengths: "You start from what you have experienced, then choose words carefully.",
+        blindSpots: "Your careful wording may still not let other people check your experience."
+      },
+      "word>clarity": {
+        title: "The Precise Clarifier",
+        tagline: "Careful definitions first. Plain speech is your second approach.",
+        description: "You mostly rely on precise terms and careful distinctions. Plain, simple wording is your second priority.",
+        strengths: "You can be exact without losing the plain meaning.",
+        blindSpots: "You may add definitions that a simpler sentence did not need."
+      },
+      "clarity>word": {
+        title: "The Clear Definer",
+        tagline: "Plain speech first. Careful definitions are your second approach.",
+        description: "You mostly want the simplest true sentence. Careful definitions are your second tool, used when a plain sentence needs a clearer word.",
+        strengths: "You keep things plain, and you can still define a key word when it helps.",
+        blindSpots: "You may simplify first and only later notice a distinction that mattered."
+      },
+      "mysticism>clarity": {
+        title: "The Grounded Witness",
+        tagline: "Experience first. Plain words are your second approach.",
+        description: "You mostly trust experience and gut feeling. Plain wording is your second way of sharing what you know.",
+        strengths: "You start from experience and try to say it simply.",
+        blindSpots: "You may trust a feeling before you can say it clearly enough for someone else to check."
+      },
+      "clarity>mysticism": {
+        title: "The Practical Witness",
+        tagline: "Plain words first. Experience is your second approach.",
+        description: "You mostly want a simple, checkable sentence. Experience and gut feeling are your second source of support.",
+        strengths: "You say things plainly and still notice what you know from experience.",
+        blindSpots: "You may cut a plain sentence so short that the experience behind it is missing."
       },
       center: {
         title: "The Interpreter",
-        description: "You don't stick to only one way of supporting a claim. Sometimes you define words carefully. Sometimes you trust experience or a gut feeling. You still want a simple sentence that says what you actually mean. Your strength is being able to use all three approaches. The risk is balancing them so evenly that you never take a clear position."
+        tagline: "You use all three approaches about evenly.",
+        description: "You do not stick to only one way of supporting a claim. Sometimes you define words carefully. Sometimes you trust experience or a gut feeling. You still want a simple sentence that says what you actually mean.",
+        strengths: "You can use all three approaches.",
+        blindSpots: "You may balance them so evenly that you never take a clear position."
       }
-    }
+    },
+    archetypeOrder: [
+      "word", "mysticism", "clarity",
+      "word+mysticism", "word+clarity", "mysticism+clarity",
+      "word>mysticism", "mysticism>word",
+      "word>clarity", "clarity>word",
+      "mysticism>clarity", "clarity>mysticism",
+      "center"
+    ]
   };
 
   root.QUIZ_DATA = data;

@@ -80,9 +80,16 @@ weights: { word: 3, mysticism: 0, clarity: 0 }  // pure Word Sorcery
 weights: { word: 1, mysticism: 1, clarity: 1 }  // an even pull
 ```
 
-A consistent choice of pure answers lands on a corner. A consistent choice of even answers lands on the center. Archetype titles and descriptions are in the same file, under `archetypes`. The keys are `word`, `mysticism`, `clarity`, `word+mysticism`, `word+clarity`, `mysticism+clarity`, and `center`.
+A consistent choice of pure answers lands on a corner. A consistent choice of even answers lands on the center. Archetype titles, taglines, descriptions, strengths, and blind spots are in the same file, under `archetypes`. There are 13 archetypes: three pure types (one near each corner), three even blends (one for each pair of poles), six leaning blends (a pair where one pole leads), and one balanced center. `archetypeOrder` sets the order of the "All result types" list on the result page.
 
-The center is used when the highest and lowest shares differ by 12 percentage points or less. A named blend is used when the top two shares are within 8 points of each other and the second is at least 8 points above the third. Otherwise the leading pole names the reading. Those cutoffs are `CENTER_SPREAD` and `BLEND_GAP` in `js/score.js`.
+Results are sorted into regions from the normalized shares. Let p1, p2, and p3 be the three shares from largest to smallest.
+
+- If p1 minus p3 is 12 points or less, the result is the center.
+- Otherwise, if p2 minus p3 is less than 12 points, the result is the pure type for the leading pole.
+- Otherwise, if p1 minus p2 is 10 points or less, the result is the even blend of the top two poles.
+- Otherwise, the result is the leaning blend named by the leading pole and the second pole (for example `word>clarity`).
+
+Ties in the ranking use the fixed pole order word, mysticism, clarity, so every point lands in exactly one region. The cutoffs are `REGION_CENTER_SPREAD`, `REGION_PAIR_TAIL`, and `REGION_EVEN_BLEND` in `js/score.js`.
 
 Keep the three pole ids (`word`, `mysticism`, `clarity`) as they are. You can change the display names in `poles`. Length options and question counts live in `lengths`. Short is the first 8 questions, standard the first 16, and long the full 24, in that fixed order. Run `node js/test-score.js` after editing. It expects those three lengths, a pure answer for each pole on every question, one even three-pole answer on every question, working short/standard/long share links, and a 1200×630 `assets/og-image.png`.
 

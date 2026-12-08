@@ -232,7 +232,22 @@
       section.appendChild(el("p", { className: "result-length", text: lengthText }));
     }
     section.appendChild(el("h2", { id: "screen-heading", className: "archetype", "data-archetype": result.archetypeId, text: archetype.title }));
+    if (archetype.tagline) {
+      section.appendChild(el("p", { className: "tagline", text: archetype.tagline }));
+    }
     section.appendChild(el("p", { className: "prose", text: archetype.description }));
+    if (archetype.strengths || archetype.blindSpots) {
+      var notes = el("dl", { className: "trait-notes" });
+      if (archetype.strengths) {
+        notes.appendChild(el("dt", { text: "Strengths" }));
+        notes.appendChild(el("dd", { text: archetype.strengths }));
+      }
+      if (archetype.blindSpots) {
+        notes.appendChild(el("dt", { text: "Blind spots" }));
+        notes.appendChild(el("dd", { text: archetype.blindSpots }));
+      }
+      section.appendChild(notes);
+    }
     section.appendChild(renderPlot(result));
     section.appendChild(renderMeters(result));
     var status = el("p", { id: "share-status", className: "share-status", role: "status", "aria-live": "polite" });
@@ -302,7 +317,27 @@
       className: "fine-print",
       text: "A shared link opens this same result. It only stores which answers you picked."
     }));
+    section.appendChild(renderArchetypeList(result.archetypeId));
     app.appendChild(section);
+  }
+
+  function renderArchetypeList(currentId) {
+    var order = quiz.archetypeOrder || Object.keys(quiz.archetypes);
+    var details = el("details", { className: "type-list" });
+    details.appendChild(el("summary", { text: "All result types (" + order.length + ")" }));
+    var list = el("ol", { className: "type-list-items" });
+    order.forEach(function (id) {
+      var item = quiz.archetypes[id];
+      if (!item) return;
+      var li = el("li", { className: "type-item" + (id === currentId ? " is-current" : "") });
+      if (id === currentId) li.setAttribute("aria-current", "true");
+      li.appendChild(el("span", { className: "type-name", text: item.title }));
+      if (item.tagline) li.appendChild(el("span", { className: "type-tagline", text: item.tagline }));
+      if (id === currentId) li.appendChild(el("span", { className: "type-you", text: "Your result" }));
+      list.appendChild(li);
+    });
+    details.appendChild(list);
+    return details;
   }
 
   function shareUrl() {
